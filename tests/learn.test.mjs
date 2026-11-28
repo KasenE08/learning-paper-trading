@@ -69,3 +69,19 @@ test('later lessons unlock with experience', () => {
 test('no hint tells you what to buy or sell', () => {
   for (const h of L.HINTS) assert.doesNotMatch(h.text, /\byou should (buy|sell)\b|\b(buy|sell) (now|this)\b/i, h.id);
 });
+
+test('a hint hides itself after 30 seconds, unless held open; queued tips then get their turn', () => {
+  reset();
+  const t0 = 6e12;
+  L.emit('warn:queued:market', {}, t0, always);              // mistake shows at once
+  L.emit('type:limit', {}, t0 + 1000, always);               // tip queues behind it
+  assert.equal(L.current().id, 'm-queued');
+  L.tick(t0 + 29_000, always);
+  assert.equal(L.current().id, 'm-queued', 'still showing at 29 s');
+  L.tick(t0 + 31_000, always);
+  assert.equal(L.current(), null, 'hidden after 30 s');
+  assert.equal(L.tick(t0 + 31_000 + 120_000, always).id, 'type-limit', 'queued tip shows after the calm gap');
+  L.hold(true);
+  L.tick(t0 + 31_000 + 120_000 + 60_000, always);
+  assert.equal(L.current().id, 'type-limit', 'held open: stays');
+});

@@ -7,7 +7,8 @@ import * as store from './store.js';
 
 const GAP_MS = 2 * 60 * 1000;
 const MISTAKE_COOLDOWN = 10 * 60 * 1000;
-const PENDING_TTL = 10 * 60 * 1000;
+const PENDING_TTL = 30 * 60 * 1000;
+const AUTO_HIDE_MS = 30 * 1000; // a hint hides itself after 30 s (unless you tapped it open), so the next one gets its turn
 const MAX_SHOWS = 2;
 
 // kind: lesson (idle curriculum, in order) | tip (event) | mistake (event, immediate)
@@ -136,6 +137,10 @@ function show(l, h, now) {
 /** Called periodically (and after events): fill the slot if it's free and the calm gap has passed. */
 export function tick(now = Date.now(), rand = Math.random) {
   const l = L();
+  if (l.current && !l.current.held && now - l.current.shownAt >= AUTO_HIDE_MS) {
+    store.update(() => { l.current = null; l.lastShownAt = now; });
+    notify();
+  }
   if (l.current || now - l.lastShownAt < GAP_MS) return null;
   const n = trades();
   let pick = null;
@@ -157,6 +162,8 @@ export function current() {
   const c = L().current;
   return c ? { ...HINTS.find(h => h.id === c.id), shownAt: c.shownAt } : null;
 }
+/** Keep the current hint on screen while you're reading it (tapped open). */
+export function hold(on = true) { const c = L().current; if (c) store.update(() => { c.held = on; }); }
 export function dismiss(now = Date.now()) {
   store.update(() => { const l = L(); l.current = null; l.lastShownAt = now; });
   notify();

@@ -1,8 +1,7 @@
 {
-  "version": "0.7.1",
+  "version": "0.7.2",
   "notes": [
-    "The app now fills the whole screen (no empty strip at the bottom).",
-    "Chart buttons always fit, even with larger iPhone text.",
-    "Fixed a hint that said \"Heads-up\" twice."
+    "Tips now hide by themselves after 30 seconds (tap a tip to keep it open), so new tips get their turn.",
+    "Switching tabs clears the current tip."
   ]
 }

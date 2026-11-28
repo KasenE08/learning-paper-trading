@@ -125,6 +125,7 @@ function renderNet() {
 }
 
 function go(tab, sub = null) {
+  if (tab !== ui.tab && learn.current()) learn.dismiss(); // leaving the screen clears the hint; the next one comes later
   ui.tab = tab; ui.sub = sub;
   document.querySelectorAll('#nav [data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
   if (ui.chart) { ui.chart.destroy(); ui.chart = null; }
@@ -323,6 +324,7 @@ function startClock() {
     const name = m.holiday ? `CLOSED · ${m.holiday.toUpperCase()}` : m.label.toUpperCase() + (m.early && open ? ' · EARLY CLOSE' : '');
     el.innerHTML = `<span class="${open ? 'c' : 'closed'}"><span class="dot"></span>${name}</span><span class="d">${when}</span>`;
     if (now.getSeconds() === 0 || !sessionSeen.size) sessionHints(now, m);
+    else if (now.getSeconds() % 5 === 0) learn.tick(); // auto-hide + next hint, checked every 5 s
   };
   tick(); setInterval(tick, 1000);
 }
@@ -476,7 +478,7 @@ function renderTip() {
   slot.innerHTML = h ? `<div class="tip ${h.kind === 'mistake' ? 'warn' : ''}" role="button" aria-expanded="false"><span class="c">${h.kind === 'mistake' ? '⚠ HEADS-UP' : '› TIP'}</span> ${fmt.esc(h.text)}<button class="x" aria-label="Dismiss tip">✕</button></div>` : '';
   slot.querySelector('.x')?.addEventListener('click', e => { e.stopPropagation(); learn.dismiss(); });
   // one line by default (keeps the chart big); tap to read the whole tip
-  slot.querySelector('.tip')?.addEventListener('click', e => { const t = e.currentTarget; t.classList.toggle('open'); t.setAttribute('aria-expanded', t.classList.contains('open')); });
+  slot.querySelector('.tip')?.addEventListener('click', e => { const t = e.currentTarget; t.classList.toggle('open'); t.setAttribute('aria-expanded', t.classList.contains('open')); learn.hold(t.classList.contains('open')); });
 }
 
 // ---------------------------------------------------------------- indicators
