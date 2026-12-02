@@ -109,7 +109,7 @@ test('uses the built-in relay address by default', async () => {
   await page.context().close();
 });
 
-test('home: default SPY chart, quote, colors; ETFs cannot be bought', async () => {
+test('home: default SPY chart, quote, colors; ETFs can be bought', async () => {
   const page = await newPage('iPhone 14', { time: '2026-11-24T15:00:00Z' });
   await relayMock(page);
   await page.goto(base);
@@ -122,7 +122,9 @@ test('home: default SPY chart, quote, colors; ETFs cannot be bought', async () =
   assert.match(await page.textContent('#status'), /MARKET OPEN/);
   assert.match(await page.textContent('#status'), /CLOSES IN 0(6:00:00|5:59:5\d)/);
   await page.click('#buy');
-  assert.match(await page.textContent('.toast'), /ETF. This app trades individual stocks only/);
+  await page.waitForSelector('.ticket');
+  assert.match(await page.textContent('.ticket'), /SPY/);
+  await page.click('.ticket [data-close]');
   await page.click('#sell');
   assert.match(await page.textContent('.toast'), /don't own any SPY/);
   assert.deepEqual(page.errors, []);
@@ -197,8 +199,8 @@ test('search: results, pick ticker, recent list', async () => {
   await page.fill('#q', 'apple');
   await page.clock.runFor(400);
   await page.waitForSelector('[data-sym="AAPL"]');
-  assert.equal(await page.locator('#results .item').count(), 2, 'ETF hidden');
-  assert.equal(await page.locator('[data-sym="APLY"]').count(), 0);
+  assert.equal(await page.locator('#results .item').count(), 3, 'stocks and ETFs');
+  assert.match(await page.textContent('[data-sym="APLY"]'), /ETF/, 'ETFs are tagged');
   await page.click('[data-sym="AAPL"]');
   await page.waitForFunction(() => document.querySelector('#tkBtn')?.textContent.startsWith('AAPL'));
   await page.waitForFunction(() => document.querySelector('#tkName')?.textContent === 'Apple Inc.');
@@ -817,20 +819,21 @@ test('swiping and pinching never reshape the candles', async () => {
 test('update pop-up: shows what is new, Later hides it for this session, Update now restarts', async () => {
   const page = await newPage('iPhone 15', { time: OPEN, symbol: 'AAPL' });
   await relayMock(page);
-  let served = { version: '0.7.0', notes: [] };
+  const current = fs.readFileSync(path.join(ROOT, 'js/config.js'), 'utf8').match(/APP_VERSION = '([^']+)'/)[1];
+  let served = { version: current, notes: [] };
   await page.route('**/version.json*', r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(served) }));
   await page.goto(base);
   await page.waitForSelector('#chart canvas');
   await page.clock.runFor(3000);
   assert.equal(await page.locator('.sheet.update').count(), 0, 'same version: no pop-up');
-  served = { version: '0.8.0', notes: ['Bigger chart', 'Price line'] };
+  served = { version: '99.0.0', notes: ['Bigger chart', 'Price line'] };
   for (let i = 0; i < 20 && !(await page.locator('.sheet.update').count()); i++) {
     await page.evaluate(() => { document.querySelector('.scrim')?.remove(); document.dispatchEvent(new Event('visibilitychange')); });
     await page.waitForTimeout(250);
   }
   await page.waitForSelector('.sheet.update');
   const t = await page.textContent('.sheet.update');
-  assert.match(t, /UPDATE AVAILABLE/); assert.match(t, /0\.8\.0/); assert.match(t, /Bigger chart/); assert.match(t, /Price line/);
+  assert.match(t, /UPDATE AVAILABLE/); assert.match(t, /99\.0\.0/); assert.match(t, /Bigger chart/); assert.match(t, /Price line/);
   await page.click('#upLater');
   await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
   await page.clock.runFor(1000);

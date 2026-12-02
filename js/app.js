@@ -200,7 +200,7 @@ function renderHome(main) {
   });
   $('#buy').addEventListener('click', () => {
     const q = trader.getQuote(symbol());
-    if (q?.type && q.type !== 'EQUITY') return toast(`${symbol()} is an ${q.type === 'ETF' ? 'ETF' : 'fund'}. This app trades individual stocks only.`);
+    if (q?.type && !['EQUITY', 'ETF'].includes(q.type)) return toast(`${symbol()} can't be traded here. This app trades US stocks and ETFs.`);
     openTicket({ symbol: symbol(), name: q?.name || ui.meta?.name, side: 'buy' });
   });
   $('#sell').addEventListener('click', () => {
@@ -341,7 +341,7 @@ function renderSearch(main) {
   const showRecent = () => {
     const r = store.get().recentSearches;
     out.innerHTML = r.length ? `<div class="sect">RECENT</div><div class="list">${r.map(itemHtml).join('')}</div>`
-      : `<div class="empty">Type a company name (like “apple”) or a ticker symbol (like “AAPL”).<br>Results include US-listed stocks.</div>`;
+      : `<div class="empty">Type a company name (like “apple”) or a ticker symbol (like “AAPL”).<br>Results include US-listed stocks and ETFs (like SPY for the S&amp;P 500).</div>`;
   };
   let timer, seq = 0;
   input.addEventListener('input', () => {
@@ -354,8 +354,8 @@ function renderSearch(main) {
       try {
         const res = await api.search(q);
         if (my !== seq) return;
-        const stocks = res.results.filter(r => r.type === 'EQUITY'); // stocks only (no ETFs, funds, futures)
-        out.innerHTML = stocks.length ? `<div class="list">${stocks.map(itemHtml).join('')}</div>` : `<div class="empty">No US stocks match “${fmt.esc(q)}”.</div>`;
+        const found = res.results.filter(r => r.type === 'EQUITY' || r.type === 'ETF'); // stocks and ETFs (no futures or indexes)
+        out.innerHTML = found.length ? `<div class="list">${found.map(itemHtml).join('')}</div>` : `<div class="empty">No US stocks or ETFs match “${fmt.esc(q)}”.</div>`;
       } catch (e) {
         if (my !== seq) return;
         out.innerHTML = e.code === 'NO_RELAY' ? `<div class="empty">Search needs the data relay.<br><br><button class="btn cy" id="setRelay">SET UP DATA RELAY</button></div>`
@@ -374,7 +374,7 @@ function renderSearch(main) {
   setTimeout(() => input.focus(), 50);
 }
 const itemHtml = r => `<button class="item" data-sym="${fmt.esc(r.symbol)}" data-name="${fmt.esc(r.name)}" data-ex="${fmt.esc(r.exchange || '')}" data-type="${fmt.esc(r.type || '')}">
-  <span class="sym w">${fmt.esc(r.symbol)}</span><span class="mid"><div>${fmt.esc(r.name)}</div><small>${fmt.esc(r.exchange || '')}</small></span></button>`;
+  <span class="sym w">${fmt.esc(r.symbol)}</span><span class="mid"><div>${fmt.esc(r.name)}</div><small>${fmt.esc(r.exchange || '')}</small></span>${r.type === 'ETF' ? '<span class="tag">ETF</span>' : ''}</button>`;
 
 // ---------------------------------------------------------------- menu
 function renderMenu(main) {

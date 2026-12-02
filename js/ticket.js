@@ -73,7 +73,7 @@ export async function openTicket({ symbol, name, side = 'buy' }) {
       symbol, name, side: t.side, type: t.type, tif: t.tif, ext: t.type === 'limit' && t.ext,
       qty: t.mode === 'shares' ? t.qty : null, notional: t.type === 'market' && t.mode === 'dollars' ? t.notional : null,
       limit: t.limit, stop: t.stop, trail: { kind: t.trailKind, value: t.trail }, entryType: t.entryType,
-      takeProfit: t.takeProfit, stopLoss: t.stopLoss, tradable: !q || !q.type || q.type === 'EQUITY',
+      takeProfit: t.takeProfit, stopLoss: t.stopLoss, tradable: !q || !q.type || q.type === 'EQUITY' || q.type === 'ETF',
     };
   }
   function pv() {

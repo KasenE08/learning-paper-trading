@@ -327,9 +327,9 @@ test('dividends: owners before the ex-date get paid ~2 weeks later', () => {
   assert.equal(s.account.settled, Math.round((before + 2.6) * 100) / 100);
 });
 
-test('stocks only: ETFs cannot be bought', () => {
+test('only stocks and ETFs can be bought (e.g. not mutual funds)', () => {
   const s = acct();
-  assert.match(E.preview(s, { symbol: 'SPY', side: 'buy', type: 'market', qty: 1, tradable: false }, { now: TUE_1000, price: 700 }).errors.join(), /Only stocks/);
+  assert.match(E.preview(s, { symbol: 'SPY', side: 'buy', type: 'market', qty: 1, tradable: false }, { now: TUE_1000, price: 700 }).errors.join(), /Only US stocks and ETFs/);
 });
 
 test('price increments', () => {

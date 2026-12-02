@@ -139,7 +139,7 @@ export function preview(s, input, ctx) {
   if (!s.account) errors.push('No account.');
   if (!o.symbol) errors.push('Pick a stock first.');
   if (!(price > 0)) errors.push('No current price for this stock yet. Try again in a moment.');
-  if (o.side === 'buy' && input.tradable === false) errors.push('Only stocks can be traded here (no ETFs or funds).');
+  if (o.side === 'buy' && input.tradable === false) errors.push('Only US stocks and ETFs can be traded here.');
   if (!['buy', 'sell'].includes(o.side)) errors.push('Choose Buy or Sell.');
   if (!TYPES[o.type]) errors.push('Choose an order type.');
   if (o.type === 'bracket' && o.side !== 'buy') errors.push('Bracket orders start with a buy.');

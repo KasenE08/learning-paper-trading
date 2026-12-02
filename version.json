@@ -1,7 +1,8 @@
 {
-  "version": "0.7.2",
+  "version": "0.8.0",
   "notes": [
-    "Tips now hide by themselves after 30 seconds (tap a tip to keep it open), so new tips get their turn.",
-    "Switching tabs clears the current tip."
+    "ETFs are back: search and trade funds like SPY or VOO (the S&P 500), QQQ and more.",
+    "ETFs are marked with an ETF tag in search results.",
+    "New beginner tip explaining what an ETF is."
   ]
 }

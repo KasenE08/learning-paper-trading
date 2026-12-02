@@ -20,6 +20,7 @@ export const HINTS = [
   H('search', 'lesson', null, 'Tap the ticker above the chart (like SPY) to look up any US stock by name or symbol.'),
   H('timeframes', 'lesson', null, '1D shows today in small candles; 1Y and MAX zoom out. The same stock can look calm on one timeframe and wild on another.'),
   H('stock-is', 'lesson', null, 'A share is a tiny piece of ownership in a company. Its price moves as buyers and sellers change what they are willing to pay.'),
+  H('etf', 'lesson', null, 'An ETF is a fund you buy like a stock. SPY and VOO each hold all 500 companies in the S&P 500, so one share spreads your money across them. Search "SPY" to see its chart.'),
   H('hours', 'lesson', null, 'Regular trading is 9:30 AM–4:00 PM Eastern, Monday to Friday, except market holidays. The bar at the top always shows the current session.'),
   H('account-value', 'lesson', null, 'Account value = your cash + what your shares are worth right now. Buying power is the cash you can actually spend on new orders.'),
   H('market-vs-limit', 'lesson', null, 'A market order fills right away at whatever the price is. A limit order sets the most you will pay (or least you will accept) but might not fill.'),
